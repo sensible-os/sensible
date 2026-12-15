@@ -10,4 +10,8 @@
       (channel
         (name 'guix)
         (url "https://github.com/sensible-os/brix.git")
-        (branch "ci-testing")))
+        (branch "ai/main"))
+      (channel
+        (name 'sensible-packages)
+        (url "https://github.com/sensible-os/sensible-packages")
+        (branch "ai/main")))

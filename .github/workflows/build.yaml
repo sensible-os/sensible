@@ -160,7 +160,7 @@ jobs:
         env:
           LC_ALL: C
         run: |
-          guix pull --branch=ci-testing --allow-downgrades --disable-authentication -M 6 -v 3 -K
+          guix pull --allow-downgrades --disable-authentication -M 6 -v 3 -K
           sudo systemctl restart guix-daemon
 
       - name: Test Pulled Sensible
