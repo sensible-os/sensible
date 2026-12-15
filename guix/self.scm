@@ -801,14 +801,14 @@ Info manual."
                                 (string-append #$output "/bin/guix"))
 
                        (symlink "guix"
-                                (string-append #$output "/bin/brix"))
+                                (string-append #$output "/bin/sensible"))
 
                        (when daemon
                          (symlink daemon
                                   (string-append #$output "/bin/guix-daemon"))
 
                          (symlink "guix-daemon"
-                                  (string-append #$output "/bin/brix-daemon")))
+                                  (string-append #$output "/bin/sensible-daemon")))
 
                        (let ((share (string-append #$output "/share"))
                              (lib   (string-append #$output "/lib"))

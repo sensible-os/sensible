@@ -10,14 +10,14 @@
 (define %profile "/run/current-system/profile")
 
 (operating-system
-  (host-name "brix-os")
+  (host-name "sensible-os")
   (timezone "Asia/Dhaka")
   (locale "en_GB.utf8")
 
   ;; This is where user accounts are specified.  The "root" account is
   ;; implicit, and is initially created with the empty password.
   (users (cons (user-account
-                 (name "brix")
+                 (name "sensible")
                  (comment "Build your bricks!")
                  (uid 1000)
                  (group "users")

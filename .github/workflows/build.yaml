@@ -1,4 +1,4 @@
-name: Brix CI — Pull then Pack
+name: Sensible CI — Pull then Pack
 
 on:
   push:
@@ -9,10 +9,10 @@ on:
 
 jobs:
   build:
-    name: Pull Brix then Release
+    name: Pull Sensible then Release
     runs-on: ubuntu-latest
     # container:
-    #   image: ghcr.io/brix-os/brix-ci:testing
+    #   image: ghcr.io/sensible-os/sensible-ci:testing
     permissions:
       contents: write
       packages: write
@@ -29,7 +29,7 @@ jobs:
       #   run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
  
-      - name: Install Brix
+      - name: Install Sensible
         uses: PromyLOPh/guix-install-action@v1
         with:
           pullAfterInstall: false
@@ -44,7 +44,7 @@ jobs:
 
       # - name: Configure channels.scm
       #   run: |
-      #     # Find where Brix diverged from upstream Guix
+      #     # Find where Sensible diverged from upstream Guix
       #     git remote add upstream https://codeberg.org/guix/guix.git
       #     git fetch upstream master
 
@@ -54,10 +54,10 @@ jobs:
       #     echo "Getting branch name..."
       #     git rev-parse --abbrev-ref HEAD
           
-      #     FIRST_BRIX_COMMIT=$(git rev-list --reverse upstream/master..HEAD | head -n 1)
+      #     FIRST_SENSIBLE_COMMIT=$(git rev-list --reverse upstream/master..HEAD | head -n 1)
       #     BRANCH=$(git rev-parse --abbrev-ref HEAD)
 
-      #     echo "First Brix commit: $FIRST_BRIX_COMMIT"
+      #     echo "First Sensible commit: $FIRST_SENSIBLE_COMMIT"
       #     # echo "PWD: $PWD"
 
       #     mkdir -p ~/.config/guix
@@ -73,11 +73,11 @@ jobs:
       #           "2A39 3FFF 68F4 EF7A 3D29  12AF 6F51 20A0 22FB B2D5"))))
       #      (channel
       #        (name 'guix)
-      #        (url "https://github.com/brix-os/brix.git")
+      #        (url "https://github.com/sensible-os/brix.git")
       #        (branch "${BRANCH}")
       #        (introduction
       #         (make-channel-introduction
-      #          "${FIRST_BRIX_COMMIT}"
+      #          "${FIRST_SENSIBLE_COMMIT}"
       #          (openpgp-fingerprint
       #           "B8E6 AB25 3C7B D049 F5DD  E18F 9BE2 DF28 6999 F740")))))
       #     EOF
@@ -94,9 +94,9 @@ jobs:
         run: |
           which guix
           guix describe
-          # which brix
-          # ls -l $(which brix)
-          # brix describe
+          # which sensible
+          # ls -l $(which sensible)
+          # sensible describe
 
       # - name: Check if pull is needed
       #   id: check-pull
@@ -163,16 +163,16 @@ jobs:
           guix pull --branch=ci-testing --allow-downgrades --disable-authentication -M 6 -v 3 -K
           sudo systemctl restart guix-daemon
 
-      - name: Test Pulled Brix
+      - name: Test Pulled Sensible
         # if: steps.check-pull.outputs.pull_needed == 'true'
         run: |
           GUIX_PROFILE="$HOME/.config/guix/current"
           . "$GUIX_PROFILE/etc/profile"
           which guix
           guix describe
-          which brix
-          ls -l $(which brix)
-          brix describe
+          which sensible
+          ls -l $(which sensible)
+          sensible describe
 
      
       ########## CI Image ################    
@@ -199,15 +199,15 @@ jobs:
           -S /usr/libexec=libexec \
           -S /usr/share=share \
           -f docker \
-          --image-tag=brix-ci-base \
+          --image-tag=sensible-ci-base \
           --max-layers=8 \
-          --root=brix-ci
-          cp -L brix-ci brix-ci-base.tar.gz
+          --root=sensible-ci
+          cp -L sensible-ci sensible-ci-base.tar.gz
 
       - uses: actions/upload-artifact@v7
         with:
-          name: brix-ci-base
-          path: brix-ci-base.tar.gz
+          name: sensible-ci-base
+          path: sensible-ci-base.tar.gz
           archive: false
 
       - name: Login to GitHub Container Registry
@@ -219,32 +219,32 @@ jobs:
       
       - name: Build and push CI image
         run: |
-          docker load < brix-ci-base.tar.gz
+          docker load < sensible-ci-base.tar.gz
           docker build \
-            -t ghcr.io/brix-os/brix-ci:testing \
+            -t ghcr.io/sensible-os/sensible-ci:testing \
             -f .github/workflows/Dockerfile \
             .github/workflows/
-          docker push ghcr.io/brix-os/brix-ci:testing
+          docker push ghcr.io/sensible-os/sensible-ci:testing
       ########## CI Image ################    
       
       - name: Test before building Docker
         run: |
           GUIX_PROFILE="$HOME/.config/guix/current"
           . "$GUIX_PROFILE/etc/profile"
-          which brix
-          ls -l $(which brix)
-          brix describe
+          which sensible
+          ls -l $(which sensible)
+          sensible describe
           which guix
           guix describe
-          # guix system image --image-type=docker --network --root=$HOME/brix-docker .github/workflows/docker-ci.scm -M 6 --dry-run
+          # guix system image --image-type=docker --network --root=$HOME/sensible-docker .github/workflows/docker-ci.scm -M 6 --dry-run
           
           
       - name: Generate Docker Image
         run: |
           GUIX_PROFILE="$HOME/.config/guix/current"
           . "$GUIX_PROFILE/etc/profile"
-          guix system image --image-type=docker --root=$HOME/brix-docker .github/workflows/docker-ci.scm -M 6 -v 3 -K
-          cp -L $HOME/brix-docker brix-docker-testing.tar.gz
+          guix system image --image-type=docker --root=$HOME/sensible-docker .github/workflows/docker-ci.scm -M 6 -v 3 -K
+          cp -L $HOME/sensible-docker sensible-docker-testing.tar.gz
 
           
       - name: Export Current Guix Profile
@@ -258,9 +258,9 @@ jobs:
           # fi
           which guix
           guix describe
-          which brix
-          ls -l $(which brix)
-          brix describe
+          which sensible
+          ls -l $(which sensible)
+          sensible describe
 
           STORE_PATH=$(readlink -f "$GUIX_PROFILE")
           ls -l $GUIX_PROFILE
@@ -268,8 +268,8 @@ jobs:
           echo "store_path=$STORE_PATH" >> $GITHUB_ENV
           STORE_HASH=$(basename "$STORE_PATH" | cut -d'-' -f1)
           echo "store_hash=$STORE_HASH" >> $GITHUB_ENV
-          guix archive --export -r "$STORE_PATH"  > "brix-testing-current-profile-${STORE_HASH}.nar"
-          cp /etc/guix/signing-key.pub brix-testing-current-profile.pub
+          guix archive --export -r "$STORE_PATH"  > "sensible-testing-current-profile-${STORE_HASH}.nar"
+          cp /etc/guix/signing-key.pub sensible-testing-current-profile.pub
 
       - name: Pack pulled Guix binary
         # if: steps.check-pull.outputs.pull_needed == 'true'
@@ -278,13 +278,13 @@ jobs:
           . "$GUIX_PROFILE/etc/profile"
           which guix
           guix describe
-          which brix
-          ls -l $(which brix)
-          brix describe
-          brix pack -s x86_64-linux --localstatedir \
-            --profile-name=current-guix --root=brix-binary \
+          which sensible
+          ls -l $(which sensible)
+          sensible describe
+          sensible pack -s x86_64-linux --localstatedir \
+            --profile-name=current-guix --root=sensible-binary \
             --expression='(use-modules (gnu packages package-management)) (current-guix)'
-          cp -L brix-binary brix-binary-testing.x86_64-linux.tar.xz
+          cp -L sensible-binary sensible-binary-testing.x86_64-linux.tar.xz
 
       - name: Release to GitHub
         env:
@@ -299,40 +299,40 @@ jobs:
 
           gh release create testing \
             --target "$COMMIT_FULL" \
-            --title "Brix CI Testing" \
-            --notes "## Brix CI Testing Build
+            --title "Sensible CI Testing" \
+            --notes "## Sensible CI Testing Build
 
-          - **Commit:** [\`${COMMIT_SHORT}\`](https://github.com/brix-os/brix/commit/${COMMIT_FULL})
+          - **Commit:** [\`${COMMIT_SHORT}\`](https://github.com/sensible-os/brix/commit/${COMMIT_FULL})
           - **Store path:** \`${STORE_PATH}\`
           - **Store hash:** \`${STORE_HASH}\`
 
-          ### Profile NAR (import without \`brix pull\`)
+          ### Profile NAR (import without \`sensible pull\`)
           \`\`\`bash
-          sudo brix archive --authorize < brix-testing-current-profile.pub
-          brix archive --import < brix-testing-current-profile-${STORE_HASH}.nar
+          sudo sensible archive --authorize < sensible-testing-current-profile.pub
+          sensible archive --import < sensible-testing-current-profile-${STORE_HASH}.nar
           ln -sfn ${STORE_PATH} ~/.config/guix/current
           \`\`\`
 
           ### Binary pack (extract and run)
           \`\`\`bash
-          tar -xf brix-binary-testing.x86_64-linux.tar.xz
+          tar -xf sensible-binary-testing.x86_64-linux.tar.xz
           \`\`\`" \
-            "brix-testing-current-profile-${STORE_HASH}.nar" \
-            "brix-testing-current-profile.pub" \
-            "brix-binary-testing.x86_64-linux.tar.xz"
+            "sensible-testing-current-profile-${STORE_HASH}.nar" \
+            "sensible-testing-current-profile.pub" \
+            "sensible-binary-testing.x86_64-linux.tar.xz"
             
       - uses: actions/upload-artifact@v7
         with:
-          name: brix-system-ci-base
-          path: brix-docker-testing.tar.gz
+          name: sensible-system-ci-base
+          path: sensible-docker-testing.tar.gz
           archive: false
 
       - name: Build Docker system image for CI
         run: |
           set -e
           
-          docker load < brix-docker-testing.tar.gz
-          docker run -d --name container --privileged brix:latest
+          docker load < sensible-docker-testing.tar.gz
+          docker run -d --name container --privileged sensible:latest
           sleep 20
 
           docker logs container
@@ -343,9 +343,9 @@ jobs:
 
           docker stop container
           
-          docker commit container ghcr.io/${{ github.repository_owner }}/brix-system-ci:testing
+          docker commit container ghcr.io/${{ github.repository_owner }}/sensible-system-ci:testing
 
-          docker push ghcr.io/${{ github.repository_owner }}/brix-system-ci:testing
+          docker push ghcr.io/${{ github.repository_owner }}/sensible-system-ci:testing
 
 
       - name: Show final logs
@@ -372,12 +372,12 @@ jobs:
   #   needs: build
   #   runs-on: ubuntu-latest
   #   container:
-  #     image: ghcr.io/brix-os/brix:testing
+  #     image: ghcr.io/sensible-os/sensible:testing
   #   steps:
   #     - name: Test FHS and user-processes
   #       run: |
-  #         docker pull ghcr.io/brix-os/brix:testing
-  #         docker run -d --name container --privileged ghcr.io/brix-os/brix:testing
+  #         docker pull ghcr.io/sensible-os/sensible:testing
+  #         docker run -d --name container --privileged ghcr.io/sensible-os/sensible:testing
   #         sleep 3
 
   #         docker logs container
@@ -401,11 +401,11 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/brix-os/brix-system-ci:testing
+      image: ghcr.io/sensible-os/sensible-system-ci:testing
     steps:
-      - name: Verify Brix works
+      - name: Verify Sensible works
         run: |
-          brix describe
+          sensible describe
           which wget
           which awk
 
@@ -421,7 +421,7 @@ jobs:
           
       - name: Install
         run: |
-          brix install neovim
+          sensible install neovim
 
 
       - name: Export Current Guix Profile
@@ -432,14 +432,14 @@ jobs:
           # else
           #   GUIX_PROFILE="/var/guix/profiles/per-user/root/current-guix"
           fi
-          guix archive --export -r "$STORE_PATH"  > brix-testing-current-profile.nar
+          guix archive --export -r "$STORE_PATH"  > sensible-testing-current-profile.nar
 
       - name: Pack pulled Guix binary
         run: |
           GUIX_PROFILE="$HOME/.config/guix/current"
           . "$GUIX_PROFILE/etc/profile"
-          brix pack -s x86_64-linux --localstatedir \
-            --profile-name=current-guix --root=brix-binary \
+          sensible pack -s x86_64-linux --localstatedir \
+            --profile-name=current-guix --root=sensible-binary \
             --expression='(use-modules (gnu packages package-management)) (current-guix)'
             
       ########## CI Image ################    
@@ -466,9 +466,9 @@ jobs:
           -S /usr/libexec=libexec \
           -S /usr/share=share \
           -f docker \
-          --image-tag=brix-ci-base \
+          --image-tag=sensible-ci-base \
           --max-layers=8 \
-          --root=brix-ci
+          --root=sensible-ci
 
       - name: Generate Docker image
         run: |
@@ -478,25 +478,25 @@ jobs:
             GUIX_PROFILE="/var/guix/profiles/per-user/root/current-guix"
           fi
           . "$GUIX_PROFILE/etc/profile"
-          brix system image --image-type=docker --network --root=$HOME/brix-docker .github/workflows/docker-ci.scm -M 6 -v 2
+          sensible system image --image-type=docker --network --root=$HOME/sensible-docker .github/workflows/docker-ci.scm -M 6 -v 2
 
           
   ci-test:
     needs: build
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/brix-os/brix-ci:testing
+      image: ghcr.io/sensible-os/sensible-ci:testing
     steps:
-      - name: Verify Brix works
+      - name: Verify Sensible works
         run: |
-          brix describe
+          sensible describe
           which wget
           which awk
 
       - name: Install
         run: |
           env LANG=C.UTF-8 guix-daemon --build-users-group=guixbuild &
-          brix install neovim
+          sensible install neovim
           
       - name: Pull
         run: |

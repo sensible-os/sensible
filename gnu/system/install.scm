@@ -352,14 +352,14 @@ templates under @file{/etc/configuration}.")))
                  (control "required")
                  (module "pam_env.so")))
          (motd (plain-file "motd" "
-\x1b[1;37mWelcome to the installation of Brix OS!\x1b[0m
+\x1b[1;37mWelcome to the installation of Sensible OS!\x1b[0m
 
 \x1b[2m\
 Using this shell, you can carry out the installation process \"manually.\"
 Access documentation at any time by pressing Alt-F2.\x1b[0m
 "))
          (console-motd (plain-file "console-motd" "
-\x1b[1;37mWelcome to the installation of Brix OS!\x1b[0m
+\x1b[1;37mWelcome to the installation of Sensible OS!\x1b[0m
 
 You are in a headless console. If you can use a display, you should see the
 graphical installer on TTY1, it's opened by default. In case you cannot use a
@@ -614,7 +614,7 @@ or by starting the installer, using `guix-system-installer` command.
 (define %issue
   ;; Greeting.
   "
-\x1b[1;37mThis is an installation image of the Brix system.  Welcome.\x1b[0m
+\x1b[1;37mThis is an installation image of the Sensible system.  Welcome.\x1b[0m
 
 \x1b[1;33mUse Alt-F2 for documentation.\x1b[0m
 ")
@@ -702,7 +702,7 @@ or by starting the installer, using `guix-system-installer` command.
 
   ;; The operating system used on installation images for USB sticks etc.
   (operating-system
-    (host-name "brix")
+    (host-name "sensible")
     (timezone "Asia/Dhaka")
     (locale "en_GB.utf8")
     (name-service-switch %mdns-host-lookup-nss)
@@ -716,7 +716,7 @@ or by starting the installer, using `guix-system-installer` command.
                     (bootloader-configuration
                       (bootloader grub-bootloader)
                       (targets '("/dev/sda")))))
-    (label (string-append "Brix OS installation " grub-displayed-version))
+    (label (string-append "Sensible OS installation " grub-displayed-version))
 
     ;; XXX: The AMD Radeon driver is reportedly broken, which makes kmscon
     ;; non-functional:
@@ -741,7 +741,7 @@ or by starting the installer, using `guix-system-installer` command.
                    (group "users")
                    (supplementary-groups '("wheel")) ; allow use of sudo
                    (password "")
-                   (comment "Guest of Brix"))))
+                   (comment "Guest of Sensible"))))
 
     (issue %issue)
     (services (%installation-services))

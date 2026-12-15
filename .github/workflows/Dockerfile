@@ -1,4 +1,4 @@
-FROM brix-ci-base:latest
+FROM sensible-ci-base:latest
 
 # === FHS setup ===
 # /bin is already a symlink from the pack (-S /bin=bin)
@@ -41,7 +41,7 @@ RUN echo "/lib" > /etc/ld.so.conf && \
     echo "/lib/nss" >> /etc/ld.so.conf && \
     /sbin/ldconfig -X
 
-# === Optional: cc symlink (matches Brix setup-fhs) ===
+# === Optional: cc symlink (matches Sensible setup-fhs) ===
 RUN PROFILE=$(echo /gnu/store/*-profile) && \
     if [ -f "$PROFILE/bin/gcc" ]; then ln -sf "$PROFILE/bin/gcc" /bin/cc; fi
 

@@ -45,7 +45,7 @@ jobs:
           guix pull --allow-downgrades --disable-authentication -M 6 -v 3 -K
           sudo systemctl restart guix-daemon
 
-      - name: Test Pulled Guix (Brix)
+      - name: Test Pulled Guix (Sensible)
         run: |
           GUIX_PROFILE="$HOME/.config/guix/current"
           . "$GUIX_PROFILE/etc/profile"
@@ -129,7 +129,7 @@ jobs:
       #   with:
       #     tag_name: testing
       #     body: |
-      #       - **Variant:** Upstream Guix (for comparison with Brix)
+      #       - **Variant:** Upstream Guix (for comparison with Sensible)
       #       - **Commit:** `${{ github.sha }}`
       #       - **Store path:** `${{ env.STORE_PATH }}`
 

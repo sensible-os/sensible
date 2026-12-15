@@ -59,11 +59,11 @@ jobs:
          GUIX_PROFILE="$HOME/.config/guix/current"
          . "$GUIX_PROFILE/etc/profile"
          echo "--------------Dry Run------------------"
-         guix system image --image-type=docker --network --root=$HOME/brix-docker .github/workflows/docker-ci.scm -M 6 -v 3 -K --dry-run
+         guix system image --image-type=docker --network --root=$HOME/sensible-docker .github/workflows/docker-ci.scm -M 6 -v 3 -K --dry-run
 
          echo "---------------Building Docker------------"         
-         guix system image --image-type=docker --network --root=$HOME/brix-docker .github/workflows/docker-ci.scm -M 6 -v 3 -K
-         cp -L $HOME/brix-docker brix-docker-testing.tar.gz
+         guix system image --image-type=docker --network --root=$HOME/sensible-docker .github/workflows/docker-ci.scm -M 6 -v 3 -K
+         cp -L $HOME/sensible-docker sensible-docker-testing.tar.gz
 
       - name: Login to GitHub Container Registry
         uses: docker/login-action@v3
@@ -81,7 +81,7 @@ jobs:
       - name: Build Docker system image for CI
         run: |
           set -e
-          IMAGE=$(docker load -i brix-docker-testing.tar.gz 2>&1 | awk -F': ' '/Loaded image/ {print $2}')
+          IMAGE=$(docker load -i sensible-docker-testing.tar.gz 2>&1 | awk -F': ' '/Loaded image/ {print $2}')
           docker run -d --name container --privileged "$IMAGE"
           sleep 5
           docker logs container
@@ -96,8 +96,8 @@ jobs:
         run: |
           docker stop container
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-          docker commit container ghcr.io/${{ github.repository_owner }}/brix-system-ci:testing
-          docker push ghcr.io/${{ github.repository_owner }}/brix-system-ci:testing
+          docker commit container ghcr.io/${{ github.repository_owner }}/sensible-system-ci:testing
+          docker push ghcr.io/${{ github.repository_owner }}/sensible-system-ci:testing
 
 
       - name: Debug SSH on failure
