@@ -33,7 +33,7 @@
     (origin
       (method git-fetch)
       (uri (git-reference
-             (url "https://gitlab.com/brix-os/artwork")
+             (url "https://gitlab.com/sensible-os/artwork")
              (commit commit)))
       (file-name (string-append "guix-artwork-master-checkout"))
       (sha256
