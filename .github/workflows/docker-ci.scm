@@ -26,7 +26,9 @@
                %base-user-accounts))
 
   ;; Globally-installed packages.
-  (packages %base-packages)
+  ;; Include glibc-for-fhs like 'guix shell --emulate-fhs' does: it puts
+  ;; /sbin/ldconfig in the system profile and reads /etc/ld.so.cache.
+  (packages (cons glibc-for-fhs %base-packages))
 
   ;; Because the system will run in a Docker container, we may omit many
   ;; things that would normally be required in an operating system
