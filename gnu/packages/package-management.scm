@@ -208,7 +208,7 @@
       (source (origin
                 (method git-fetch)
                 (uri (git-reference
-                       (url "https://gitlab.com/sensible-os/sensible.git")
+                       (url "https://github.com/sensible-os/sensible.git")
                        (commit commit)))
                 (sha256
                  (base32
