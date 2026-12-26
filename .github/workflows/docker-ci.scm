@@ -61,7 +61,8 @@
                                   mingetty-service-type))
 
          (initial-symlinks
-          '(("/bin/bash" ,(string-append %profile "/bin/bash"))
+          ;; Plain quote: write the path literally instead of unquoting.
+          '(("/bin/bash" "/run/current-system/profile/bin/bash")
             ("/etc/profile" "/run/current-system/etc/profile")))
 
          (fhs-mappings (map (lambda (pair)
