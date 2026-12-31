@@ -54,9 +54,12 @@ jobs:
       - name: Authorize substitute servers
         run: |
           sudo /var/guix/profiles/per-user/root/current-guix/bin/guix archive --authorize < /etc/guix/signing-key.pub
+          # ci.guix.gnu.org and bordeaux.guix.gnu.org keys are shipped with
+          # Guix in share/guix/*.pub and authorized by the install action;
+          # their /signing-key.pub endpoints currently return 404.
           for url in \
-            https://bordeaux.guix.gnu.org/signing-key.pub \
-            https://substitutes.nonguix.org/signing-key.pub; do
+            https://substitutes.nonguix.org/signing-key.pub \
+            https://raw.githubusercontent.com/sensible-os/sensible-packages/ai/main/.guix-substitutes.pub; do
             wget -q "$url" -O /tmp/substitute-key.pub
             sudo /var/guix/profiles/per-user/root/current-guix/bin/guix archive --authorize < /tmp/substitute-key.pub
           done
