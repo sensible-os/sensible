@@ -53,12 +53,12 @@ jobs:
 
       - name: Authorize substitute servers
         run: |
-          sudo sensible archive --authorize < /etc/guix/signing-key.pub
+          sudo guix archive --authorize < /etc/guix/signing-key.pub
           for url in \
             https://bordeaux.guix.gnu.org/signing-key.pub \
             https://substitutes.nonguix.org/signing-key.pub; do
             wget -q "$url" -O /tmp/substitute-key.pub
-            sudo sensible archive --authorize < /tmp/substitute-key.pub
+            sudo guix archive --authorize < /tmp/substitute-key.pub
           done
 
       - name: Build live ISO
