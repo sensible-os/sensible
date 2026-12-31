@@ -1,0 +1,104 @@
+name: Sensible OS — Live USB ISO
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 'Publish the ISO on the testing-live GitHub release'
+        type: boolean
+        default: true
+
+# Only one live ISO build at a time; cancel superseded runs so a single
+# GitHub Pro minute quota is not burned by duplicate builds.
+concurrency:
+  group: sensible-live-iso
+  cancel-in-progress: true
+
+jobs:
+  live-iso:
+    name: Build live USB ISO
+    runs-on: ubuntu-latest
+    # Hard cap to protect the GitHub Pro CI-minute quota.
+    timeout-minutes: 180
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Sensible
+        uses: PromyLOPh/guix-install-action@v1
+        with:
+          pullAfterInstall: false
+
+      - name: Copy channels.scm
+        run: |
+          mkdir -p ~/.config/guix
+          cp .github/workflows/channels.scm ~/.config/guix
+
+      - name: Cache Guix pull profile
+        uses: actions/cache@v4
+        with:
+          path: ~/.config/guix/current
+          key: guix-pull-${{ runner.os }}-${{ hashFiles('.github/workflows/channels.scm') }}
+
+      - name: Guix pull
+        env:
+          LC_ALL: C
+        run: |
+          guix pull --allow-downgrades --disable-authentication -M 6 -K
+          sudo systemctl restart guix-daemon
+          . "$HOME/.config/guix/current/etc/profile"
+          guix describe
+
+      - name: Authorize substitute servers
+        run: |
+          sudo sensible archive --authorize < /etc/guix/signing-key.pub
+          for url in \
+            https://bordeaux.guix.gnu.org/signing-key.pub \
+            https://substitutes.nonguix.org/signing-key.pub; do
+            wget -q "$url" -O /tmp/substitute-key.pub
+            sudo sensible archive --authorize < /tmp/substitute-key.pub
+          done
+
+      - name: Build live ISO
+        env:
+          LC_ALL: C
+        run: |
+          . "$HOME/.config/guix/current/etc/profile"
+          SUBSTITUTES="https://ci.guix.gnu.org https://bordeaux.guix.gnu.org https://substitutes.nonguix.org"
+          df -h /gnu/store
+          guix system image \
+            --image-type=iso9660 \
+            --substitute-urls="$SUBSTITUTES" \
+            --root="$HOME/sensible-live.iso" \
+            .github/workflows/live-iso.scm
+          cp -L "$HOME/sensible-live.iso" sensible-live-testing.iso
+          ls -lh sensible-live-testing.iso
+          df -h /gnu/store
+
+      - name: Upload ISO workflow artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: sensible-live-iso
+          path: sensible-live-testing.iso
+          if-no-files-found: error
+
+      - name: Publish to testing-live release
+        if: ${{ inputs.publish_release }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          SIZE=$(stat -c%s sensible-live-testing.iso)
+          if [ "$SIZE" -gt 2000000000 ]; then
+            echo "ISO is above GitHub's 2 GB release-asset limit; kept as workflow artifact only."
+            exit 0
+          fi
+          COMMIT_FULL=$(git rev-parse HEAD)
+          NOTES="Bootable live Sensible OS ISO: Xfce desktop, auto-login as guest, hybrid BIOS/UEFI. Write to USB with: sudo dd if=sensible-live-testing.iso of=/dev/sdX bs=4M status=progress conv=fsync"
+          gh release delete testing-live --yes --cleanup-tag 2>/dev/null || true
+          gh release create testing-live \
+            --target "$COMMIT_FULL" \
+            --title "Sensible OS Live USB (testing)" \
+            --notes "$NOTES" \
+            sensible-live-testing.iso
