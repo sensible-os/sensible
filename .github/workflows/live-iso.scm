@@ -15,7 +15,6 @@
 (use-modules (gnu)
              (gnu system)
              (gnu system file-systems)
-             (gnu system install)      ; %installation-initrd-modules
              (gnu system nss)
              (srfi srfi-1))
 
@@ -29,7 +28,7 @@
   (name-service-switch %mdns-host-lookup-nss)
 
   ;; USB/storage modules needed to boot the live root on lab hardware.
-  (initrd-modules (%installation-initrd-modules))
+  (initrd-modules %base-initrd-modules)
   (kernel-arguments '("quiet"))
 
   ;; The iso9660 image builder replaces the root file system with a live
