@@ -29,15 +29,15 @@
   #:export (%artwork-repository))
 
 (define %artwork-repository
-  (let ((commit "master"))
+  (let ((commit "50320d5b91ece67d4be94da7bbae7f7a07f9af44"))
     (origin
       (method git-fetch)
       (uri (git-reference
-             (url "https://gitlab.com/sensible-os/artwork")
+             (url "https://github.com/sensible-os/artwork")
              (commit commit)))
-      (file-name (string-append "guix-artwork-master-checkout"))
+      (file-name (string-append "guix-artwork-" commit "-checkout"))
       (sha256
        (base32
-        "0v6hy9fkq6f2v8cw2ipsd401cz7r2pxx8pmvrg1rv0247nhvcjkg")))))
+        "0pyfl5093f6rldbishjj6m8asvq0xc0ma9wn6pzb59bhc7af0yq4")))))
 
 ;;; artwork.scm ends here
